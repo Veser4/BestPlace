@@ -1,0 +1,574 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_BestPlace" targetNamespace="https://bestplace.example/bpmn" exporter="bpmn-js (https://demo.bpmn.io)" exporterVersion="18.33.1">
+  <bpmn:message id="Message_Complaint" name="Жалоба" />
+  <bpmn:message id="Message_Registration" name="Результат регистрации" />
+  <bpmn:message id="Message_Review" name="Данные жалобы" />
+  <bpmn:message id="Message_Decision" name="Решение модератора" />
+  <bpmn:process id="Process_User" name="Пользователь" isExecutable="false">
+    <bpmn:startEvent id="UStart" name="Проблема обнаружена">
+      <bpmn:outgoing>Flow_UStart_UFill</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="UFill" name="Заполнить жалобу">
+      <bpmn:incoming>Flow_UStart_UFill</bpmn:incoming>
+      <bpmn:incoming>Flow_042qh6t</bpmn:incoming>
+      <bpmn:outgoing>Flow_UFill_USend</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sendTask id="USend" name="Отправить жалобу" messageRef="Message_Complaint">
+      <bpmn:incoming>Flow_UFill_USend</bpmn:incoming>
+      <bpmn:outgoing>Flow_USend_UReceive</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="UReceive" name="Получить результат регистрации" messageRef="Message_Registration">
+      <bpmn:incoming>Flow_USend_UReceive</bpmn:incoming>
+      <bpmn:outgoing>Flow_UReceive_UCheck</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:exclusiveGateway id="UCheck" name="Жалоба принята?">
+      <bpmn:incoming>Flow_UReceive_UCheck</bpmn:incoming>
+      <bpmn:outgoing>Flow_UCheck_UEnd</bpmn:outgoing>
+      <bpmn:outgoing>Flow_110cdqo</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="UEnd" name="Жалоба подана">
+      <bpmn:incoming>Flow_UCheck_UEnd</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="Gateway_09vfmbk" name="Исправить данные?">
+      <bpmn:incoming>Flow_110cdqo</bpmn:incoming>
+      <bpmn:outgoing>Flow_042qh6t</bpmn:outgoing>
+      <bpmn:outgoing>Flow_1gu1lr0</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="Event_1vmt2j7" name="Жалоба не подана">
+      <bpmn:incoming>Flow_1gu1lr0</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_UStart_UFill" sourceRef="UStart" targetRef="UFill" />
+    <bpmn:sequenceFlow id="Flow_042qh6t" name="Да" sourceRef="Gateway_09vfmbk" targetRef="UFill" />
+    <bpmn:sequenceFlow id="Flow_UFill_USend" sourceRef="UFill" targetRef="USend" />
+    <bpmn:sequenceFlow id="Flow_USend_UReceive" sourceRef="USend" targetRef="UReceive" />
+    <bpmn:sequenceFlow id="Flow_UReceive_UCheck" sourceRef="UReceive" targetRef="UCheck" />
+    <bpmn:sequenceFlow id="Flow_UCheck_UEnd" name="Да" sourceRef="UCheck" targetRef="UEnd" />
+    <bpmn:sequenceFlow id="Flow_110cdqo" name="Нет" sourceRef="UCheck" targetRef="Gateway_09vfmbk" />
+    <bpmn:sequenceFlow id="Flow_1gu1lr0" name="Нет" sourceRef="Gateway_09vfmbk" targetRef="Event_1vmt2j7" />
+  </bpmn:process>
+  <bpmn:process id="Process_System" name="BestPlace" isExecutable="false">
+    <bpmn:startEvent id="SStart" name="Жалоба получена">
+      <bpmn:outgoing>Flow_SStart_SValidate</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MED_SStart" messageRef="Message_Complaint" />
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="SValidate" name="Проверить жалобу">
+      <bpmn:incoming>Flow_SStart_SValidate</bpmn:incoming>
+      <bpmn:outgoing>Flow_SValidate_SCheck</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="SCheck" name="Жалоба корректна?">
+      <bpmn:incoming>Flow_SValidate_SCheck</bpmn:incoming>
+      <bpmn:outgoing>Flow_SCheck_SError</bpmn:outgoing>
+      <bpmn:outgoing>Flow_SCheck_SRegister</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="SError" name="Сообщить об ошибке" messageRef="Message_Registration">
+      <bpmn:incoming>Flow_SCheck_SError</bpmn:incoming>
+      <bpmn:outgoing>Flow_SError_SErrorEnd</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:serviceTask id="SRegister" name="Зарегистрировать жалобу">
+      <bpmn:incoming>Flow_SCheck_SRegister</bpmn:incoming>
+      <bpmn:outgoing>Flow_SRegister_SAck</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sendTask id="SAck" name="Подтвердить регистрацию" messageRef="Message_Registration">
+      <bpmn:incoming>Flow_SRegister_SAck</bpmn:incoming>
+      <bpmn:outgoing>Flow_SAck_SProvide</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:sendTask id="SProvide" name="Передать жалобу на рассмотрение" messageRef="Message_Review">
+      <bpmn:incoming>Flow_SAck_SProvide</bpmn:incoming>
+      <bpmn:outgoing>Flow_SProvide_SReceive</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="SReceive" name="Получить решение модератора" messageRef="Message_Decision">
+      <bpmn:incoming>Flow_SProvide_SReceive</bpmn:incoming>
+      <bpmn:outgoing>Flow_SReceive_SDecision</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:serviceTask id="SEdit" name="Обновить сведения о месте">
+      <bpmn:incoming>Flow_SDecision_SEdit</bpmn:incoming>
+      <bpmn:outgoing>Flow_SEdit_SJoin</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="SHide" name="Скрыть место из каталога">
+      <bpmn:incoming>Flow_SDecision_SHide</bpmn:incoming>
+      <bpmn:outgoing>Flow_SHide_SJoin</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="SReject" name="Сохранить причину отклонения">
+      <bpmn:incoming>Flow_SDecision_SReject</bpmn:incoming>
+      <bpmn:outgoing>Flow_SReject_SJoin</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="SJoin">
+      <bpmn:incoming>Flow_SEdit_SJoin</bpmn:incoming>
+      <bpmn:incoming>Flow_SHide_SJoin</bpmn:incoming>
+      <bpmn:incoming>Flow_SReject_SJoin</bpmn:incoming>
+      <bpmn:outgoing>Flow_SJoin_SClose</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="SClose" name="Зафиксировать итог и закрыть жалобу">
+      <bpmn:incoming>Flow_SJoin_SClose</bpmn:incoming>
+      <bpmn:outgoing>Flow_SClose_SEnd</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="SEnd" name="Жалоба рассмотрена">
+      <bpmn:incoming>Flow_SClose_SEnd</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="SDecision" name="Какое решение?">
+      <bpmn:incoming>Flow_SReceive_SDecision</bpmn:incoming>
+      <bpmn:outgoing>Flow_SDecision_SEdit</bpmn:outgoing>
+      <bpmn:outgoing>Flow_SDecision_SHide</bpmn:outgoing>
+      <bpmn:outgoing>Flow_SDecision_SReject</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="SErrorEnd" name="Жалоба не принята">
+      <bpmn:incoming>Flow_SError_SErrorEnd</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_SStart_SValidate" sourceRef="SStart" targetRef="SValidate" />
+    <bpmn:sequenceFlow id="Flow_SValidate_SCheck" sourceRef="SValidate" targetRef="SCheck" />
+    <bpmn:sequenceFlow id="Flow_SCheck_SError" name="Нет" sourceRef="SCheck" targetRef="SError" />
+    <bpmn:sequenceFlow id="Flow_SCheck_SRegister" name="Да" sourceRef="SCheck" targetRef="SRegister" />
+    <bpmn:sequenceFlow id="Flow_SError_SErrorEnd" sourceRef="SError" targetRef="SErrorEnd" />
+    <bpmn:sequenceFlow id="Flow_SRegister_SAck" sourceRef="SRegister" targetRef="SAck" />
+    <bpmn:sequenceFlow id="Flow_SAck_SProvide" sourceRef="SAck" targetRef="SProvide" />
+    <bpmn:sequenceFlow id="Flow_SProvide_SReceive" sourceRef="SProvide" targetRef="SReceive" />
+    <bpmn:sequenceFlow id="Flow_SReceive_SDecision" sourceRef="SReceive" targetRef="SDecision" />
+    <bpmn:sequenceFlow id="Flow_SDecision_SEdit" name="Исправить" sourceRef="SDecision" targetRef="SEdit" />
+    <bpmn:sequenceFlow id="Flow_SEdit_SJoin" sourceRef="SEdit" targetRef="SJoin" />
+    <bpmn:sequenceFlow id="Flow_SDecision_SHide" name="Скрыть" sourceRef="SDecision" targetRef="SHide" />
+    <bpmn:sequenceFlow id="Flow_SHide_SJoin" sourceRef="SHide" targetRef="SJoin" />
+    <bpmn:sequenceFlow id="Flow_SDecision_SReject" name="Отклонить" sourceRef="SDecision" targetRef="SReject" />
+    <bpmn:sequenceFlow id="Flow_SReject_SJoin" sourceRef="SReject" targetRef="SJoin" />
+    <bpmn:sequenceFlow id="Flow_SJoin_SClose" sourceRef="SJoin" targetRef="SClose" />
+    <bpmn:sequenceFlow id="Flow_SClose_SEnd" sourceRef="SClose" targetRef="SEnd" />
+  </bpmn:process>
+  <bpmn:process id="Process_Moderator" name="Модератор" isExecutable="false">
+    <bpmn:startEvent id="MStart" name="Жалоба доступна для рассмотрения">
+      <bpmn:outgoing>Flow_MStart_MReview</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MED_MStart" messageRef="Message_Review" />
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="MDecision" name="Какое решение?">
+      <bpmn:incoming>Flow_MReview_MDecision</bpmn:incoming>
+      <bpmn:outgoing>Flow_MDecision_MEdit</bpmn:outgoing>
+      <bpmn:outgoing>Flow_MDecision_MHide</bpmn:outgoing>
+      <bpmn:outgoing>Flow_MDecision_MReject</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="MEdit" name="Подготовить исправления">
+      <bpmn:incoming>Flow_MDecision_MEdit</bpmn:incoming>
+      <bpmn:outgoing>Flow_MEdit_MJoin</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="MHide" name="Подтвердить скрытие места">
+      <bpmn:incoming>Flow_MDecision_MHide</bpmn:incoming>
+      <bpmn:outgoing>Flow_MHide_MJoin</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="MReject" name="Указать причину отклонения">
+      <bpmn:incoming>Flow_MDecision_MReject</bpmn:incoming>
+      <bpmn:outgoing>Flow_MReject_MJoin</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sendTask id="MSend" name="Передать решение модератора" messageRef="Message_Decision">
+      <bpmn:incoming>Flow_MJoin_MSend</bpmn:incoming>
+      <bpmn:outgoing>Flow_MSend_MEnd</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="MEnd" name="Решение передано">
+      <bpmn:incoming>Flow_MSend_MEnd</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="MReview" name="Рассмотреть жалобу и выбрать решение">
+      <bpmn:incoming>Flow_MStart_MReview</bpmn:incoming>
+      <bpmn:outgoing>Flow_MReview_MDecision</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="MJoin">
+      <bpmn:incoming>Flow_MEdit_MJoin</bpmn:incoming>
+      <bpmn:incoming>Flow_MHide_MJoin</bpmn:incoming>
+      <bpmn:incoming>Flow_MReject_MJoin</bpmn:incoming>
+      <bpmn:outgoing>Flow_MJoin_MSend</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_MStart_MReview" sourceRef="MStart" targetRef="MReview" />
+    <bpmn:sequenceFlow id="Flow_MReview_MDecision" sourceRef="MReview" targetRef="MDecision" />
+    <bpmn:sequenceFlow id="Flow_MDecision_MEdit" name="Исправить" sourceRef="MDecision" targetRef="MEdit" />
+    <bpmn:sequenceFlow id="Flow_MDecision_MHide" name="Скрыть" sourceRef="MDecision" targetRef="MHide" />
+    <bpmn:sequenceFlow id="Flow_MDecision_MReject" name="Отклонить" sourceRef="MDecision" targetRef="MReject" />
+    <bpmn:sequenceFlow id="Flow_MEdit_MJoin" sourceRef="MEdit" targetRef="MJoin" />
+    <bpmn:sequenceFlow id="Flow_MHide_MJoin" sourceRef="MHide" targetRef="MJoin" />
+    <bpmn:sequenceFlow id="Flow_MReject_MJoin" sourceRef="MReject" targetRef="MJoin" />
+    <bpmn:sequenceFlow id="Flow_MJoin_MSend" sourceRef="MJoin" targetRef="MSend" />
+    <bpmn:sequenceFlow id="Flow_MSend_MEnd" sourceRef="MSend" targetRef="MEnd" />
+  </bpmn:process>
+  <bpmn:collaboration id="Collaboration_BestPlace" name="Подача и рассмотрение жалобы">
+    <bpmn:participant id="Participant_User" name="Пользователь" processRef="Process_User" />
+    <bpmn:participant id="Participant_System" name="BestPlace" processRef="Process_System" />
+    <bpmn:participant id="Participant_Moderator" name="Модератор" processRef="Process_Moderator" />
+    <bpmn:messageFlow id="Flow_0irqvzv" name="Жалоба" sourceRef="USend" targetRef="SStart" />
+    <bpmn:messageFlow id="Flow_0centbz" name="Ошибка" sourceRef="SError" targetRef="UReceive" />
+    <bpmn:messageFlow id="Flow_1wwknk7" name="Подтверждение" sourceRef="SAck" targetRef="UReceive" />
+    <bpmn:messageFlow id="Flow_0ipqkfh" name="Жалоба" sourceRef="SProvide" targetRef="MStart" />
+    <bpmn:messageFlow id="Flow_0j8g5ej" name="Решение модератора" sourceRef="MSend" targetRef="SReceive" />
+  </bpmn:collaboration>
+  <bpmndi:BPMNDiagram id="Diagram_BestPlace">
+    <bpmndi:BPMNPlane id="Plane_BestPlace" bpmnElement="Collaboration_BestPlace">
+      <bpmndi:BPMNShape id="DI_Participant_User" bpmnElement="Participant_User" isHorizontal="true">
+        <dc:Bounds x="155" y="80" width="2995" height="330" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_UStart" bpmnElement="UStart">
+        <dc:Bounds x="228" y="288" width="34" height="34" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="186" y="330" width="118" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_UFill" bpmnElement="UFill">
+        <dc:Bounds x="320" y="273" width="145" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_USend" bpmnElement="USend">
+        <dc:Bounds x="507" y="273" width="145" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_UReceive" bpmnElement="UReceive">
+        <dc:Bounds x="1095" y="273" width="150" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_UCheck" bpmnElement="UCheck" isMarkerVisible="true">
+        <dc:Bounds x="1283" y="280" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1228" y="342" width="160" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_UEnd" bpmnElement="UEnd">
+        <dc:Bounds x="1431" y="288" width="34" height="34" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1368" y="330" width="160" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_09vfmbk_di" bpmnElement="Gateway_09vfmbk" isMarkerVisible="true">
+        <dc:Bounds x="1283" y="155" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1281" y="125" width="55" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_090ornd" bpmnElement="Event_1vmt2j7">
+        <dc:Bounds x="1431" y="163" width="34" height="34" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1400" y="205" width="97" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="DI_Flow_UStart_UFill" bpmnElement="Flow_UStart_UFill">
+        <di:waypoint x="262" y="305" />
+        <di:waypoint x="320" y="305" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_USend_UReceive" bpmnElement="Flow_USend_UReceive">
+        <di:waypoint x="652" y="305" />
+        <di:waypoint x="1095" y="305" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_UFill_USend" bpmnElement="Flow_UFill_USend">
+        <di:waypoint x="465" y="305" />
+        <di:waypoint x="507" y="305" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_UReceive_UCheck" bpmnElement="Flow_UReceive_UCheck">
+        <di:waypoint x="1245" y="305" />
+        <di:waypoint x="1283" y="305" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_UCheck_UEnd" bpmnElement="Flow_UCheck_UEnd">
+        <di:waypoint x="1333" y="305" />
+        <di:waypoint x="1431" y="305" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1352" y="281" width="60" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_110cdqo_di" bpmnElement="Flow_110cdqo">
+        <di:waypoint x="1308" y="280" />
+        <di:waypoint x="1308" y="205" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1314" y="240.5" width="19" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_042qh6t_di" bpmnElement="Flow_042qh6t">
+        <di:waypoint x="1283" y="180" />
+        <di:waypoint x="393" y="180" />
+        <di:waypoint x="393" y="273" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1233" y="162" width="14" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1gu1lr0_di" bpmnElement="Flow_1gu1lr0">
+        <di:waypoint x="1333" y="180" />
+        <di:waypoint x="1431" y="180" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1373" y="162" width="19" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="DI_Participant_System" bpmnElement="Participant_System" isHorizontal="true">
+        <dc:Bounds x="155" y="470" width="2995" height="405" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_SStart" bpmnElement="SStart">
+        <dc:Bounds x="563" y="653" width="34" height="34" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="500" y="695" width="160" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_SValidate" bpmnElement="SValidate">
+        <dc:Bounds x="630" y="638" width="145" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_SCheck" bpmnElement="SCheck" isMarkerVisible="true">
+        <dc:Bounds x="795" y="645" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="855" y="663" width="105" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_SError" bpmnElement="SError">
+        <dc:Bounds x="880" y="538" width="145" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_SRegister" bpmnElement="SRegister">
+        <dc:Bounds x="967" y="738" width="145" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_SAck" bpmnElement="SAck">
+        <dc:Bounds x="1137" y="738" width="145" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_SProvide" bpmnElement="SProvide">
+        <dc:Bounds x="1307" y="738" width="145" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_SReceive" bpmnElement="SReceive">
+        <dc:Bounds x="2137" y="638" width="145" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_SEdit" bpmnElement="SEdit">
+        <dc:Bounds x="2520" y="543" width="160" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_SHide" bpmnElement="SHide">
+        <dc:Bounds x="2520" y="638" width="160" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_SReject" bpmnElement="SReject">
+        <dc:Bounds x="2520" y="738" width="160" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_SJoin" bpmnElement="SJoin" isMarkerVisible="true">
+        <dc:Bounds x="2705" y="645" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_SClose" bpmnElement="SClose">
+        <dc:Bounds x="2780" y="638" width="175" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_SEnd" bpmnElement="SEnd">
+        <dc:Bounds x="3003" y="653" width="34" height="34" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2940" y="695" width="160" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_SDecision" bpmnElement="SDecision" isMarkerVisible="true">
+        <dc:Bounds x="2373" y="645" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2298" y="646" width="85" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_SErrorEnd" bpmnElement="SErrorEnd">
+        <dc:Bounds x="1093" y="553" width="34" height="34" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1030" y="595" width="160" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="DI_Flow_SProvide_SReceive" bpmnElement="Flow_SProvide_SReceive">
+        <di:waypoint x="1452" y="770" />
+        <di:waypoint x="1770" y="770" />
+        <di:waypoint x="1770" y="670" />
+        <di:waypoint x="2137" y="670" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_SStart_SValidate" bpmnElement="Flow_SStart_SValidate">
+        <di:waypoint x="597" y="670" />
+        <di:waypoint x="630" y="670" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_SValidate_SCheck" bpmnElement="Flow_SValidate_SCheck">
+        <di:waypoint x="775" y="670" />
+        <di:waypoint x="795" y="670" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_SCheck_SError" bpmnElement="Flow_SCheck_SError">
+        <di:waypoint x="820" y="645" />
+        <di:waypoint x="820" y="570" />
+        <di:waypoint x="880" y="570" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="815" y="544" width="60" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_SCheck_SRegister" bpmnElement="Flow_SCheck_SRegister">
+        <di:waypoint x="820" y="695" />
+        <di:waypoint x="820" y="770" />
+        <di:waypoint x="967" y="770" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="856" y="742" width="60" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_SError_SErrorEnd" bpmnElement="Flow_SError_SErrorEnd">
+        <di:waypoint x="1025" y="570" />
+        <di:waypoint x="1093" y="570" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_SRegister_SAck" bpmnElement="Flow_SRegister_SAck">
+        <di:waypoint x="1112" y="770" />
+        <di:waypoint x="1137" y="770" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_SAck_SProvide" bpmnElement="Flow_SAck_SProvide">
+        <di:waypoint x="1282" y="770" />
+        <di:waypoint x="1307" y="770" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_SReceive_SDecision" bpmnElement="Flow_SReceive_SDecision">
+        <di:waypoint x="2282" y="670" />
+        <di:waypoint x="2373" y="670" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_SDecision_SEdit" bpmnElement="Flow_SDecision_SEdit">
+        <di:waypoint x="2398" y="645" />
+        <di:waypoint x="2398" y="575" />
+        <di:waypoint x="2520" y="575" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2448" y="551" width="63" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_SEdit_SJoin" bpmnElement="Flow_SEdit_SJoin">
+        <di:waypoint x="2680" y="575" />
+        <di:waypoint x="2730" y="575" />
+        <di:waypoint x="2730" y="645" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_SDecision_SHide" bpmnElement="Flow_SDecision_SHide">
+        <di:waypoint x="2423" y="670" />
+        <di:waypoint x="2520" y="670" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2443" y="646" width="60" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_SHide_SJoin" bpmnElement="Flow_SHide_SJoin">
+        <di:waypoint x="2680" y="670" />
+        <di:waypoint x="2705" y="670" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_SDecision_SReject" bpmnElement="Flow_SDecision_SReject">
+        <di:waypoint x="2398" y="695" />
+        <di:waypoint x="2398" y="770" />
+        <di:waypoint x="2520" y="770" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2448" y="742" width="63" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_SReject_SJoin" bpmnElement="Flow_SReject_SJoin">
+        <di:waypoint x="2680" y="770" />
+        <di:waypoint x="2730" y="770" />
+        <di:waypoint x="2730" y="695" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_SJoin_SClose" bpmnElement="Flow_SJoin_SClose">
+        <di:waypoint x="2755" y="670" />
+        <di:waypoint x="2780" y="670" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_SClose_SEnd" bpmnElement="Flow_SClose_SEnd">
+        <di:waypoint x="2955" y="670" />
+        <di:waypoint x="3003" y="670" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="DI_Participant_Moderator" bpmnElement="Participant_Moderator" isHorizontal="true">
+        <dc:Bounds x="155" y="945" width="2995" height="355" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_MStart" bpmnElement="MStart">
+        <dc:Bounds x="1360" y="1093" width="34" height="34" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1297" y="1135" width="160" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_MDecision" bpmnElement="MDecision" isMarkerVisible="true">
+        <dc:Bounds x="1690" y="1085" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1595" y="1086" width="110" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_MEdit" bpmnElement="MEdit">
+        <dc:Bounds x="1835" y="980" width="150" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_MHide" bpmnElement="MHide">
+        <dc:Bounds x="1835" y="1078" width="150" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_MReject" bpmnElement="MReject">
+        <dc:Bounds x="1835" y="1176" width="150" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_MSend" bpmnElement="MSend">
+        <dc:Bounds x="2125" y="1078" width="145" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_MEnd" bpmnElement="MEnd">
+        <dc:Bounds x="2318" y="1093" width="34" height="34" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2255" y="1135" width="160" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_MReview" bpmnElement="MReview">
+        <dc:Bounds x="1440" y="1078" width="160" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_MJoin" bpmnElement="MJoin" isMarkerVisible="true">
+        <dc:Bounds x="2035" y="1085" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="DI_Flow_MStart_MReview" bpmnElement="Flow_MStart_MReview">
+        <di:waypoint x="1394" y="1110" />
+        <di:waypoint x="1440" y="1110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_MReview_MDecision" bpmnElement="Flow_MReview_MDecision">
+        <di:waypoint x="1600" y="1110" />
+        <di:waypoint x="1690" y="1110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_MDecision_MEdit" bpmnElement="Flow_MDecision_MEdit">
+        <di:waypoint x="1715" y="1085" />
+        <di:waypoint x="1715" y="1012" />
+        <di:waypoint x="1835" y="1012" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1768" y="985" width="63" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_MDecision_MHide" bpmnElement="Flow_MDecision_MHide">
+        <di:waypoint x="1740" y="1110" />
+        <di:waypoint x="1835" y="1110" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1756" y="1086" width="60" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_MDecision_MReject" bpmnElement="Flow_MDecision_MReject">
+        <di:waypoint x="1715" y="1135" />
+        <di:waypoint x="1715" y="1208" />
+        <di:waypoint x="1835" y="1208" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1768" y="1184" width="63" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_MEdit_MJoin" bpmnElement="Flow_MEdit_MJoin">
+        <di:waypoint x="1985" y="1012" />
+        <di:waypoint x="2060" y="1012" />
+        <di:waypoint x="2060" y="1085" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_MHide_MJoin" bpmnElement="Flow_MHide_MJoin">
+        <di:waypoint x="1985" y="1110" />
+        <di:waypoint x="2035" y="1110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_MReject_MJoin" bpmnElement="Flow_MReject_MJoin">
+        <di:waypoint x="1985" y="1208" />
+        <di:waypoint x="2060" y="1208" />
+        <di:waypoint x="2060" y="1135" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_MJoin_MSend" bpmnElement="Flow_MJoin_MSend">
+        <di:waypoint x="2085" y="1110" />
+        <di:waypoint x="2125" y="1110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_MSend_MEnd" bpmnElement="Flow_MSend_MEnd">
+        <di:waypoint x="2270" y="1110" />
+        <di:waypoint x="2318" y="1110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0irqvzv_di" bpmnElement="Flow_0irqvzv">
+        <di:waypoint x="580" y="337" />
+        <di:waypoint x="580" y="653" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="589" y="431" width="42" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0centbz_di" bpmnElement="Flow_0centbz">
+        <di:waypoint x="953" y="538" />
+        <di:waypoint x="953" y="438" />
+        <di:waypoint x="1140" y="438" />
+        <di:waypoint x="1140" y="337" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1026" y="420" width="41" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1wwknk7_di" bpmnElement="Flow_1wwknk7">
+        <di:waypoint x="1210" y="738" />
+        <di:waypoint x="1210" y="337" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1219" y="431.5" width="82" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0ipqkfh_di" bpmnElement="Flow_0ipqkfh">
+        <di:waypoint x="1377" y="802" />
+        <di:waypoint x="1377" y="1093" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1389" y="912.5" width="42" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0j8g5ej_di" bpmnElement="Flow_0j8g5ej">
+        <di:waypoint x="2198" y="1078" />
+        <di:waypoint x="2198" y="702" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2209" y="896" width="62" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
